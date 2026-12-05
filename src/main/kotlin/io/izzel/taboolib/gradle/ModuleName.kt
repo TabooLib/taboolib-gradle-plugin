@@ -39,7 +39,7 @@ val BukkitUI = arrayOf(
     "bukkit-ui-12100",
     "bukkit-ui-legacy",
     "bukkit-util",
-    "bukkit-xseries",
+    "platform-bukkit-xseries",
     "bukkit-nms",
     "minecraft-chat",
 )
@@ -49,7 +49,7 @@ val BukkitUI = arrayOf(
  */
 val BukkitUtil = arrayOf(
     "bukkit-util",
-    "bukkit-xseries",
+    "platform-bukkit-xseries",
     "minecraft-chat",
     "minecraft-i18n",
     "basic-configuration"
@@ -59,7 +59,7 @@ val BukkitUtil = arrayOf(
  * XSeries
  */
 val XSeries = arrayOf(
-    "bukkit-xseries",
+    "platform-bukkit-xseries",
 )
 
 /**
@@ -105,8 +105,8 @@ val BukkitNMSItemTag = arrayOf(
 val BukkitNMSDataSerializer = arrayOf(
     "bukkit-nms-data-serializer",
     "nms-data-serializer-12005",
-    "nms-data-serializer-legacy",
     "nms-data-serializer-26",
+    "nms-data-serializer-legacy",
     "bukkit-nms"
 )
 
@@ -166,9 +166,9 @@ val DatabasePlayerRedis = arrayOf("database-player-redis") + DatabasePlayer + Al
 val Ptc = arrayOf("database-ptc") + Database
 
 /**
- * Persistent Container With Object
+ * Persistent Container With Object（已与 Ptc 合并为统一的 database-ptc 模块）
  */
-val PtcObject = arrayOf("database-ptc-object") + Database
+val PtcObject = Ptc
 
 /**
  * Minecraft 文本工具
@@ -253,19 +253,14 @@ val App = arrayOf("platform-application")
 /**
  * Bukkit 平台
  */
-val Bukkit = arrayOf("platform-bukkit", "platform-bukkit-impl")
+val Bukkit = arrayOf("platform-bukkit")
 
 /**
  * BungeeCord 平台
  */
-val BungeeCord = arrayOf("platform-bungee", "platform-bungee-impl")
+val BungeeCord = arrayOf("platform-bungee")
 
 /**
  * Velocity 平台
  */
-val Velocity = arrayOf("platform-velocity", "platform-velocity-impl")
-
-/**
- * Hytale 平台
- */
-val Hytale = arrayOf("platform-hytale")
+val Velocity = arrayOf("platform-velocity")

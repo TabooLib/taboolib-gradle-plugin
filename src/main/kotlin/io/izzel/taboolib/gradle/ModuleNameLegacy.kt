@@ -49,7 +49,7 @@ val NAVIGATION = arrayOf("bukkit-navigation", NMS)
 val UI = arrayOf("bukkit-ui", "bukkit-ui-12100", "bukkit-ui-legacy", CHAT, NMS)
 
 @Deprecated("请使用 XSeries", replaceWith = ReplaceWith("XSeries"))
-val BUKKIT_XSERIES = arrayOf("bukkit-xseries")
+val BUKKIT_XSERIES = arrayOf("platform-bukkit-xseries")
 
 @Deprecated("请使用 BukkitFakeOp", replaceWith = ReplaceWith("BukkitFakeOp"))
 const val EXPANSION_PLAYER_FAKE_OP = "bukkit-fake-op"
@@ -72,8 +72,8 @@ const val EXPANSION_PLAYER_DATABASE = "database-player"
 @Deprecated("请使用 DatabasePtc", replaceWith = ReplaceWith("DatabasePtc"))
 const val EXPANSION_PTC = "database-ptc"
 
-@Deprecated("请使用 DatabasePtcObject", replaceWith = ReplaceWith("DatabasePtcObject"))
-const val EXPANSION_PTC_OBJECT = "database-ptc-object"
+@Deprecated("请使用 Ptc（database-ptc-object 已并入 database-ptc）", replaceWith = ReplaceWith("Ptc"))
+const val EXPANSION_PTC_OBJECT = "database-ptc"
 
 @Deprecated("请使用 Javascript", replaceWith = ReplaceWith("Javascript"))
 const val EXPANSION_JAVASCRIPT = "script-javascript"

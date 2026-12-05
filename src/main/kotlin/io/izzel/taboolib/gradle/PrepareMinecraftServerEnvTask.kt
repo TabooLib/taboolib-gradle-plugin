@@ -13,6 +13,7 @@ abstract class PrepareMinecraftServerEnvTask : DefaultTask() {
 
     init {
         group = "TabooLibLoom"
+        serverDirectory.convention(project.layout.buildDirectory.dir("MinecraftServer"))
     }
 
     @get:Input
@@ -31,9 +32,6 @@ abstract class PrepareMinecraftServerEnvTask : DefaultTask() {
     @get:Option(option = "serverDirectory", description = "For storing server data.")
     abstract val serverDirectory: DirectoryProperty
 
-    private val serverDirectoryOrDefault
-        get() = serverDirectory.orElse(project.layout.buildDirectory.dir("MinecraftServer"))
-
     @get:Input
     @get:Optional
     @get:Option(option = "agreeEula", description = "Agree to the Minecraft EULA")
@@ -45,7 +43,7 @@ abstract class PrepareMinecraftServerEnvTask : DefaultTask() {
     @TaskAction
     fun launchServer() {
         val jarUrl = jarUrl.get()
-        val serverDirectory = serverDirectoryOrDefault.get().asFile.apply(File::mkdirs)
+        val serverDirectory = serverDirectory.get().asFile.apply(File::mkdirs)
         val jarFile = serverDirectory.resolve(jarNameOrDefault.get())
         if (jarFile.exists().not()) {
             logger.lifecycle(
