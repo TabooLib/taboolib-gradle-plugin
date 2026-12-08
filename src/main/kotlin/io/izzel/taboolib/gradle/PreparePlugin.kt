@@ -113,12 +113,20 @@ abstract class PreparePlugin : DefaultTask() {
             // Light plugins are loaded without platform context initializers, so nothing would translate their proxies.
             val proxies = if (light) emptySet() else nmsProxyClasses()
             val proxyIndex = sortedSetOf<String>()
+            val contextHolder = "${boot}PluginContextHolder"
+            write("$contextHolder.class", generateContextHolderClass(contextHolder))
             /** Returns the rewritten class and, for @NMSProxy classes stored as resources, its resource path. */
-            fun transform(bytes: ByteArray, minJavaVersion: Int = 0, remapper: Remapper = pluginMapper): Pair<ByteArray, String?>? {
+            fun transform(
+                bytes: ByteArray,
+                minJavaVersion: Int = 0,
+                remapper: Remapper = pluginMapper,
+                foldContext: Boolean = true,
+            ): Pair<ByteArray, String?>? {
                 val reader = ClassReader(bytes)
                 if (exclusions.get().any { reader.className.startsWith(it) }) return null
                 val writer = ClassWriter(0)
-                reader.accept(ClassRemapper(writer, remapper), 0)
+                val target: ClassVisitor = if (foldContext) ContextLookupFolderVisitor(writer, contextHolder) else writer
+                reader.accept(ClassRemapper(target, remapper), 0)
                 val outBytes = writer.toByteArray()
                 val mapped = remapper.map(reader.className)
                 val resource = if (minJavaVersion == 0 && reader.className in proxies) "$NMS_PROXY_PREFIX$mapped.bin" else null
@@ -135,7 +143,7 @@ abstract class PreparePlugin : DefaultTask() {
                         val name = entry.name.removeSuffix(".class")
                         if (name == "taboolib/boot/Launcher") hasBoot = true
                         found.add(name)
-                        jar.getInputStream(entry).use { transform(it.readBytes(), remapper = mapper) }
+                        jar.getInputStream(entry).use { transform(it.readBytes(), remapper = mapper, foldContext = false) }
                     }
                 }
                 require(hasBoot && targets.all { "taboolib/platform/${it.entry}" in found }) { "Incomplete 6.5 boot or platform artifacts: $targets" }
