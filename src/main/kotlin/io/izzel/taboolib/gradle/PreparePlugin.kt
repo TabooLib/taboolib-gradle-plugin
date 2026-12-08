@@ -45,6 +45,7 @@ abstract class PreparePlugin : DefaultTask() {
     @get:Input abstract val skipVersionFile: Property<Boolean>
     @get:Classpath abstract val projectLibraries: ConfigurableFileCollection
     @get:Classpath abstract val libraries: ConfigurableFileCollection
+    @get:Classpath abstract val entries: ConfigurableFileCollection
     @get:Classpath abstract val framework: ConfigurableFileCollection
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) abstract val classDirs: ConfigurableFileCollection
     @get:OutputDirectory abstract val output: DirectoryProperty
@@ -80,10 +81,12 @@ abstract class PreparePlugin : DefaultTask() {
                 require(from.isNotBlank() && to.isNotBlank()) { "Empty relocation prefix" }
                 (from.replace('.', '/').trimEnd('/') + "/") to (to.replace('.', '/').trimEnd('/') + "/")
             }.sortedByDescending { it.first.length }
+            val entryNames = entries.files.flatMap { file ->
+                JarFile(file).use { jar -> jar.entries().asSequence().map { it.name }.filter { it.endsWith(".class") }.map { it.removeSuffix(".class") }.toList() }
+            }.toSet()
             fun mapperOf(deps: Remapper) = object : Remapper(Opcodes.ASM9) {
                 override fun map(name: String): String = when {
-                    !light && name.startsWith("taboolib/boot/") -> boot + name.substringAfterLast('/')
-                    targets.any { it.owns(name) } -> boot + name.substringAfterLast('/')
+                    name in entryNames -> boot + name.substringAfterLast('/')
                     else -> rules.firstOrNull { name.startsWith(it.first) }?.let { (from, to) -> to + name.removePrefix(from) } ?: deps.map(name)
                 }
                 override fun mapValue(value: Any?): Any? = when (value) {
@@ -126,12 +129,10 @@ abstract class PreparePlugin : DefaultTask() {
             if (!light) {
                 var hasBoot = false
                 val found = mutableSetOf<String>()
-                for (file in framework.files) JarFile(file).use { jar ->
-                    val bootJar = jar.getEntry("taboolib/boot/Launcher.class") != null
+                for (file in entries.files) JarFile(file).use { jar ->
                     for (entry in jar.entries()) {
                         if (!entry.name.endsWith(".class")) continue
                         val name = entry.name.removeSuffix(".class")
-                        if (!(bootJar && name.startsWith("taboolib/boot/")) && !targets.any { it.owns(name) }) continue
                         if (name == "taboolib/boot/Launcher") hasBoot = true
                         found.add(name)
                         jar.getInputStream(entry).use { transform(it.readBytes(), remapper = mapper) }

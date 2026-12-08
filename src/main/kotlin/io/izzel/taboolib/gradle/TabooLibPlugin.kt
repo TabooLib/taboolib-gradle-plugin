@@ -17,10 +17,7 @@ enum class Target(val module: String?, val entry: String?, val descriptor: Strin
     APPLICATION("platform-application", "App", null),
     LIGHT(null, null, null);
 
-    internal fun owns(name: String): Boolean {
-        val root = "taboolib/platform/$entry"
-        return entry != null && (name == root || name.startsWith("$root$") || this == APPLICATION && name == "taboolib/platform/AppEnv")
-    }
+    val entryModule: String? get() = module?.let { "$it-entry" }
 }
 
 class TabooLibPlugin : Plugin<Project> {
@@ -52,16 +49,23 @@ class TabooLibPlugin : Plugin<Project> {
             defaultDependencies {
                 val version = spec.version.taboolib.get()
                 require(version.startsWith("6.5.")) { "Expected a TabooLib 6.5 version, got $version" }
-                val platforms = targets.get().mapNotNull { it.module }
-                val artifacts = listOf("common-core") + platforms + if (platforms.isNotEmpty() && !spec.subproject.get()) listOf("boot") else emptyList()
-                artifacts.forEach { add(project.dependencies.create("io.izzel.taboolib:$it:$version")) }
+                add(project.dependencies.create("io.izzel.taboolib:common-core:$version"))
+            }
+        }
+        val shells = configurations.create("taboolibEntries") {
+            isCanBeConsumed = false
+            isTransitive = false
+            defaultDependencies {
+                val entries = targets.get().mapNotNull { it.entryModule }
+                val artifacts = if (entries.isEmpty() || spec.subproject.get()) entries else entries + "boot"
+                artifacts.forEach { add(project.dependencies.create("io.izzel.taboolib:$it:${spec.version.taboolib.get()}")) }
             }
         }
         configurations.named("compileOnly") {
-            extendsFrom(tools)
+            extendsFrom(tools, shells)
             withDependencies {
                 val version = spec.version.taboolib.get()
-                (listOf("common-platform-api", "common-util") + spec.env.modules.get()).distinct().forEach {
+                (listOf("common-platform-api", "common-util") + targets.get().mapNotNull { it.module } + spec.env.modules.get()).distinct().forEach {
                     add(project.dependencies.create("io.izzel.taboolib:$it:$version"))
                 }
             }
@@ -134,6 +138,7 @@ class TabooLibPlugin : Plugin<Project> {
             })
             dependsOn(provider { jarTask.get().source.buildDependencies.getDependencies(jarTask.get()).filter { it != this } })
             framework.from(tools)
+            entries.from(shells)
             output.convention(layout.buildDirectory.dir("generated/taboolib"))
         }
         tasks.named<Jar>("jar") {
@@ -168,9 +173,9 @@ class TabooLibPlugin : Plugin<Project> {
         val api = configurations.create("taboolibApiModules") {
             isCanBeConsumed = false
             isTransitive = false
-            extendsFrom(tools)
+            extendsFrom(tools, shells)
             defaultDependencies {
-                (listOf("common-util", "common-platform-api") + spec.env.modules.get()).distinct().forEach {
+                (listOf("common-util", "common-platform-api") + targets.get().mapNotNull { it.module } + spec.env.modules.get()).distinct().forEach {
                     add(project.dependencies.create("io.izzel.taboolib:$it:${spec.version.taboolib.get()}"))
                 }
             }

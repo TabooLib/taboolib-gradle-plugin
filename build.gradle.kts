@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.izzel.taboolib"
-version = "3.0.0"
+version = "3.0.1"
 
 repositories {
     mavenLocal()
