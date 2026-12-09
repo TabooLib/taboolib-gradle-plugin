@@ -193,7 +193,7 @@ class PackagingTest {
                 }
                 if (target == Target.APPLICATION) assertEquals("demo.Main", jar.manifest.mainAttributes.getValue("Main-Class"))
                 if (target == Target.LIGHT) {
-                    assertFalse(entries.any { it.startsWith("demo/boot/") })
+                    assertEquals(setOf("demo/boot/PluginContextHolder.class"), entries.filter { it.startsWith("demo/boot/") && it.endsWith(".class") }.toSet())
                     assertTrue("demo/internal/Api.class" in entries && "shared/Api.class" !in entries)
                     assertEquals("Base", manifest.getProperty("plugin-depends"))
                 }
