@@ -110,8 +110,7 @@ abstract class PreparePlugin : DefaultTask() {
                 extraNoiseAnnotationPrefixes = EXTRA_NOISE_ANNOTATION_PREFIXES,
                 extraNoiseSuperTypePrefixes = EXTRA_NOISE_SUPER_TYPE_PREFIXES,
             )
-            // Light plugins are loaded without platform context initializers, so nothing would translate their proxies.
-            val proxies = if (light) emptySet() else nmsProxyClasses()
+            val proxies = nmsProxyClasses()
             val proxyIndex = sortedSetOf<String>()
             val contextHolder = "${boot}PluginContextHolder"
             write("$contextHolder.class", generateContextHolderClass(contextHolder))

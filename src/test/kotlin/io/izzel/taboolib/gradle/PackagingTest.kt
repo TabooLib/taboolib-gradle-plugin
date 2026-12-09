@@ -369,22 +369,20 @@ class PackagingTest {
         val built = GradleRunner.create().withProjectDir(project).withPluginClasspath().withArguments(":plugin:jar", ":lite:jar", "--offline").build()
         assertTrue("Packaged 4 NMSProxy classes" in built.output, built.output)
         val names = listOf("demo/Local", "demo/Local\$Inner", "demo/px/Remote", "demo/px/Remote\$Inner")
-        val pluginJar = project.resolve("plugin/build/libs/plugin-1.0.jar")
-        JarFile(pluginJar).use { j ->
-            val index = j.getInputStream(j.getJarEntry("META-INF/taboolib/nms-proxy/index")).bufferedReader().readText()
-            assertEquals(names.joinToString("\n", postfix = "\n") { it.replace('/', '.') }, index)
-            for (name in names) {
-                assertNotNull(j.getJarEntry("META-INF/taboolib/nms-proxy/$name.bin"), name)
-                assertNull(j.getJarEntry("$name.class"), name)
+        for (module in listOf("plugin", "lite")) {
+            val pluginJar = project.resolve("$module/build/libs/$module-1.0.jar")
+            JarFile(pluginJar).use { j ->
+                val index = j.getInputStream(j.getJarEntry("META-INF/taboolib/nms-proxy/index")).bufferedReader().readText()
+                assertEquals(names.joinToString("\n", postfix = "\n") { it.replace('/', '.') }, index)
+                for (name in names) {
+                    assertNotNull(j.getJarEntry("META-INF/taboolib/nms-proxy/$name.bin"), name)
+                    assertNull(j.getJarEntry("$name.class"), name)
+                }
+                assertNotNull(j.getJarEntry("demo/px/Plain.class"))
+                assertNull(j.getJarEntry("com/px/Remote.class"))
             }
-            assertNotNull(j.getJarEntry("demo/px/Plain.class"))
-            assertNull(j.getJarEntry("com/px/Remote.class"))
-        }
-        val indexed = ClassIndex.readFromJar(pluginJar, "META-INF/taboolib/index")
-        assertEquals("META-INF/taboolib/nms-proxy/demo/Local.bin", indexed?.entryOf("demo.Local")?.resourcePath, "${indexed?.allClassNames}")
-        JarFile(project.resolve("lite/build/libs/lite-1.0.jar")).use { j ->
-            assertNull(j.getJarEntry("META-INF/taboolib/nms-proxy/index"))
-            for (name in names) assertNotNull(j.getJarEntry("$name.class"), name)
+            val indexed = ClassIndex.readFromJar(pluginJar, "META-INF/taboolib/index")
+            assertEquals("META-INF/taboolib/nms-proxy/demo/Local.bin", indexed?.entryOf("demo.Local")?.resourcePath, "${indexed?.allClassNames}")
         }
     }
 
