@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "io.izzel.taboolib"
-version = "3.0.3"
+version = "3.0.4"
 
 repositories {
     mavenLocal()
@@ -13,9 +13,23 @@ repositories {
     mavenCentral()
 }
 
+val embeddedAnalyser by configurations.creating {
+    isCanBeConsumed = false
+    isTransitive = false
+}
+
+tasks.jar {
+    from({ zipTree(embeddedAnalyser.singleFile) }) {
+        exclude("META-INF/MANIFEST.MF")
+    }
+}
+
 dependencies {
+    embeddedAnalyser("org.tabooproject.reflex:analyser:1.2.8")
+    implementation(files(embeddedAnalyser))
     implementation("org.ow2.asm:asm-commons:9.9")
-    implementation("org.tabooproject.reflex:analyser:1.2.8")
+    runtimeOnly("org.ow2.asm:asm-util:9.9")
+    runtimeOnly("org.apache.commons:commons-lang3:3.5")
     implementation("com.google.code.gson:gson:2.11.0")
     testImplementation("org.junit.jupiter:junit-jupiter:5.8.1")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.8.1")
