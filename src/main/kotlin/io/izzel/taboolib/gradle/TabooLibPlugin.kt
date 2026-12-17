@@ -65,7 +65,7 @@ class TabooLibPlugin : Plugin<Project> {
             extendsFrom(tools, shells)
             withDependencies {
                 val version = spec.version.taboolib.get()
-                (listOf("common-platform-api", "common-util") + targets.get().mapNotNull { it.module } + spec.env.modules.get()).distinct().forEach {
+                (listOf("common-platform-api", "common-util", "common-reflex") + targets.get().mapNotNull { it.module } + spec.env.modules.get()).distinct().forEach {
                     add(project.dependencies.create("io.izzel.taboolib:$it:$version"))
                 }
             }
@@ -175,7 +175,7 @@ class TabooLibPlugin : Plugin<Project> {
             isTransitive = false
             extendsFrom(tools, shells)
             defaultDependencies {
-                (listOf("common-util", "common-platform-api") + targets.get().mapNotNull { it.module } + spec.env.modules.get()).distinct().forEach {
+                (listOf("common-util", "common-platform-api", "common-reflex") + targets.get().mapNotNull { it.module } + spec.env.modules.get()).distinct().forEach {
                     add(project.dependencies.create("io.izzel.taboolib:$it:${spec.version.taboolib.get()}"))
                 }
             }
