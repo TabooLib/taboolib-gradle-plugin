@@ -66,7 +66,7 @@ class PackagingTest {
             )
             val body = if (target == Target.APPLICATION) "taboolib.platform.App.init();" else ""
             dir.resolve("src/main/java/demo/Main.java").apply { parentFile.mkdirs() }.writeText(
-                "package demo; @taboolib.common.platform.Awake public class Main { public static final Class<?> REFLEX = taboolib.library.reflex.ReflexClass.class; public static void main(String[] args) { $body } }"
+                "package demo; @taboolib.common.platform.Awake public class Main { public static final Class<?> REFLEX = taboolib.library.reflex.ReflexClass.class; public static final Class<?> LEGACY = taboolib.common5.Coerce.class; public static void main(String[] args) { $body } }"
             )
             dir.resolve("src/main/java/demo/PlainData.java").apply { parentFile.mkdirs() }.writeText(
                 "package demo; public class PlainData { public String value; }"
@@ -144,6 +144,7 @@ class PackagingTest {
         assertFalse("demo.boot.BukkitPlugin" in combinedIdx, "demo.boot.BukkitPlugin must not be indexed, actual=${combinedIdx.allClassNames}")
         JarFile(combined.resolve("build/libs/combined-1.0-api.jar")).use { jar ->
             assertNotNull(jar.getJarEntry("taboolib/common/TabooLib.class"))
+            assertNotNull(jar.getJarEntry("taboolib/common5/Coerce.class"))
             assertNotNull(jar.getJarEntry("taboolib/library/reflex/ReflexClass.class"))
         }
         JarFile(library.resolve("build/libs").listFiles()!!.single()).use { jar ->
