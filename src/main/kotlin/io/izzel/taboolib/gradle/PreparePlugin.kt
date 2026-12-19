@@ -213,9 +213,17 @@ abstract class PreparePlugin : DefaultTask() {
         }
         val fields = details.get()
         fun List<String>.forPlatform(target: Target) = filter { ':' !in it || it.substringBefore(':').equals(target.name, true) }.map { it.substringAfter(':') }.distinct()
+        val taboolibBuild = framework.files.firstNotNullOfOrNull { file ->
+            JarFile(file).use { jar ->
+                jar.manifest?.mainAttributes?.getValue("TabooLib-Build")?.trim()?.toIntOrNull()?.takeIf { it > 0 }
+            }
+        }
         val metadata = mutableMapOf("runtime-mode" to "shared", "series" to "6.5", "version" to frameworkVersion.get(),
             "kotlin" to kotlinVersion.get(), "kotlin-coroutines" to coroutinesVersion.get(), "plugin-id" to id,
             "plugin-package" to pkg, "modules" to installed.joinToString(","))
+        if (taboolibBuild != null) {
+            metadata["build"] = taboolibBuild.toString()
+        }
         if (light) {
             val hard = depends.get().forPlatform(Target.LIGHT)
             val soft = softDepends.get().forPlatform(Target.LIGHT) - hard.toSet()

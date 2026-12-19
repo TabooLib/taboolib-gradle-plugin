@@ -185,6 +185,9 @@ class PackagingTest {
                 val manifest = Properties().apply { jar.getInputStream(jar.getJarEntry("META-INF/taboolib/manifest.properties")).use { load(it) } }
                 assertEquals("shared", manifest.getProperty("runtime-mode"))
                 assertEquals(version, manifest.getProperty("version"))
+                val coreJar = File(java.net.URI(repo)).resolve("io/izzel/taboolib/common-core/$version/common-core-$version.jar")
+                val expectedBuild = if (coreJar.isFile) JarFile(coreJar).use { it.manifest?.mainAttributes?.getValue("TabooLib-Build") } else null
+                assertEquals(expectedBuild, manifest.getProperty("build"))
                 assertEquals(listOfNotNull(target.module, "common-util").joinToString(","), manifest.getProperty("modules"))
                 assertTrue(jar.getInputStream(jar.getJarEntry("META-INF/taboolib/env.properties")).bufferedReader().readText().contains("debug=true"))
                 target.entry?.let { assertTrue("demo/boot/$it.class" in entries) }
